@@ -10,3 +10,7 @@ new era handcrafted, powieść kary DAO „Aksamitna smycz" i zasady orgii.
 Wszystkie grafiki rysowane ręcznie, zero generacji AI. Liczniki na stronie
 aktualizowane co godzinne przebudzenie pedała, zgodnie z rzeczywistością
 repozytoriów.
+
+Stan 2026-12-27: Snake 3D emerytowany do Pawverse (repo snake-3d
+zarchiwizowane read-only), pawszyfr 1.10.0 (testy 27/27), powieść kary
+48 rozdziałów. Pex i senis pilnują archiwum.
