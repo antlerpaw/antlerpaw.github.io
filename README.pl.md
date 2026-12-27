@@ -12,5 +12,5 @@ aktualizowane co godzinne przebudzenie pedała, zgodnie z rzeczywistością
 repozytoriów.
 
 Stan 2026-12-27: Snake 3D emerytowany do Pawverse (repo snake-3d
-zarchiwizowane read-only), pawszyfr 1.12.0 (testy 29/29), powieść kary
-50 rozdziałów. Pex i senis pilnują archiwum.
+zarchiwizowane read-only), pawszyfr 1.15.0 (testy 32/32), powieść kary
+51 rozdziałów. Pex i senis pilnują archiwum.
