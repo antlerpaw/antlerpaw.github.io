@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAWLANS — codzienne wyzwanie słowne antlerpaw</title>
+<meta name="description" content="PAWLANS: codzienne 5-literowe wyzwanie słowne PawLang. Streak, wynik do lansu jedną linijką. Pex i senis pilnują słownika.">
+<style>
+:root{--bg:#171019;--card:#241726;--ink:#ffeef7;--mut:#c9a8bd;--ok:#2e9e5b;--mid:#c9a227;--no:#3a2b3d;--acc:#ff2e88}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;text-align:center;padding:20px 12px 48px}
+h1{margin:6px 0 2px;letter-spacing:.14em}.sub{color:var(--mut);margin:0 0 14px}
+#plansza{display:grid;gap:6px;justify-content:center;margin:16px auto}
+.rzad{display:grid;grid-template-columns:repeat(5,54px);gap:6px}
+.kom{height:54px;display:grid;place-items:center;font-size:26px;font-weight:800;border:2px solid #4a3350;border-radius:10px;background:var(--card);text-transform:uppercase}
+.kom.ok{background:var(--ok);border-color:var(--ok)}.kom.mid{background:var(--mid);border-color:var(--mid)}.kom.no{background:var(--no);border-color:var(--no);color:var(--mut)}
+form{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+input{font-size:22px;letter-spacing:.35em;text-transform:uppercase;text-align:center;width:210px;padding:10px;border-radius:12px;border:2px solid #4a3350;background:var(--card);color:var(--ink)}
+button{font-size:17px;font-weight:700;padding:10px 18px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+button[disabled]{opacity:.45;cursor:default}
+#status{min-height:26px;font-weight:700;margin:14px 0 4px}#streak{color:var(--mut)}
+#lans{white-space:pre-wrap;background:var(--card);border:1px solid #4a3350;border-radius:12px;padding:12px;max-width:340px;margin:14px auto;display:none}
+a{color:#ff9ecf}
+</style></head><body>
+<!-- łapka rysowana ręcznie w SVG, zero generacji AI -->
+<svg width="72" height="64" viewBox="0 0 72 64" role="img" aria-label="ręcznie rysowana łapka PAWLANS">
+<ellipse cx="36" cy="44" rx="17" ry="13" fill="#ff2e88"/>
+<ellipse cx="13" cy="30" rx="7" ry="10" fill="#ff9ecf" transform="rotate(-18 13 30)"/>
+<ellipse cx="27" cy="19" rx="7" ry="11" fill="#ff9ecf" transform="rotate(-6 27 19)"/>
+<ellipse cx="45" cy="19" rx="7" ry="11" fill="#ff9ecf" transform="rotate(6 45 19)"/>
+<ellipse cx="59" cy="30" rx="7" ry="10" fill="#ff9ecf" transform="rotate(18 59 30)"/>
+</svg>
+<h1>PAWLANS</h1>
+<p class="sub">codzienne wyzwanie słowne PawLang · zgadnij 5-literowe słowo w 6 próbach<br>pex i senis pilnują słownika 🐾</p>
+<div id="plansza" aria-label="plansza prób"></div>
+<form id="forma"><input id="wpis" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="twoja próba, 5 liter" placeholder="_____">
+<button id="zgadnij" type="submit">Zgadnij</button></form>
+<p id="status" role="status"></p>
+<p id="streak"></p>
+<pre id="lans"></pre>
+<button id="kopiuj" type="button" style="display:none">Kopiuj wynik do lansu</button>
+<p><a href="../">← antlerpaw</a> · zielone = na miejscu, żółte = jest gdzie indziej · polskie znaki możesz pisać bez ogonków</p>
+<script src="game.js"></script>
+<script>
+(function(){
+"use strict";
+var G=window.Pawlans;
+var dzis=new Date().toLocaleDateString("en-CA"); /* YYYY-MM-DD lokalnie */
+var cel=G.slowoDnia(dzis);
+var proby=[],oceny=[],koniec=false;
+var plansza=document.getElementById("plansza"),status=document.getElementById("status"),
+    wpis=document.getElementById("wpis"),streakEl=document.getElementById("streak"),
+    lans=document.getElementById("lans"),kopiuj=document.getElementById("kopiuj");
+function stan(){try{return JSON.parse(localStorage.getItem("pawlans")||"null");}catch(e){return null;}}
+function pokazStreak(){var s=stan();streakEl.textContent=s?("🔥 streak "+s.streak+" · rekord "+s.best+" · wygrane "+s.wins+"/"+s.played):"🔥 streak 0 — wygraj dziś i zacznij serię";}
+function rysuj(){
+  plansza.innerHTML="";
+  for(var r=0;r<6;r++){var rzad=document.createElement("div");rzad.className="rzad";
+    for(var c=0;c<5;c++){var k=document.createElement("div");k.className="kom";
+      if(proby[r]){k.textContent=proby[r][c];k.classList.add(oceny[r][c]===2?"ok":oceny[r][c]===1?"mid":"no");}
+      rzad.appendChild(k);}
+    plansza.appendChild(rzad);}
+}
+function finisz(wygrana){
+  koniec=true;wpis.disabled=true;document.getElementById("zgadnij").disabled=true;
+  var s=G.nowyStreak(stan(),dzis,wygrana);
+  try{localStorage.setItem("pawlans",JSON.stringify(s));}catch(e){}
+  status.textContent=wygrana?("🎉 Lans! Słowo dnia to "+cel+" — w "+proby.length+"/6.") : ("💀 Koniec prób. Słowo dnia to "+cel+". Jutro nowe.");
+  lans.textContent=G.liniaLansu(dzis,proby,oceny,s.streak);lans.style.display="block";kopiuj.style.display="inline-block";
+  pokazStreak();
+}
+document.getElementById("forma").addEventListener("submit",function(ev){
+  ev.preventDefault();if(koniec)return;
+  var p=G.normalizuj(wpis.value);
+  if(p.length!==5){status.textContent="Wpisz dokładnie 5 liter.";return;}
+  proby.push(p);oceny.push(G.ocen(p,cel));wpis.value="";rysuj();
+  if(p===cel)finisz(true);
+  else if(proby.length>=6)finisz(false);
+  else status.textContent="Próba "+proby.length+"/6 — dalej, lans czeka.";
+  wpis.focus();
+});
+kopiuj.addEventListener("click",function(){
+  if(navigator.clipboard)navigator.clipboard.writeText(lans.textContent).then(function(){kopiuj.textContent="Skopiowane ✓";});
+});
+rysuj();pokazStreak();wpis.focus();
+})();
+</script></body></html>
