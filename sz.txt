@@ -1,21 +1,141 @@
-c:OR 29;23;SZ=v3;DAO 3/4;HX
+c:OR 29;23;SZ=v3
+c:OR 29;23;DAO 3/4;HX https://antlerpaw.github.io/
+c:OR K=logo logo.png
 c:S3 11100/100000;LV https://antlerpaw.github.io/snake-3d/
-c:PJ 406;LV https://antlerpaw.github.io/puppygirl-vs-jelenie/
-c:BW LV https://antlerpaw.github.io/bedwars/
-c:SB LV https://antlerpaw.github.io/skyblock/
-c:PR LV https://antlerpaw.github.io/paw-rhythm/
-c:AM LV https://antlerpaw.github.io/aura-monster/
-c:TO LV https://antlerpaw.github.io/templeos-paw/
-c:EN LV https://antlerpaw.github.io/mezyk-m4plus2-sim/
-c~PC V=0.8.0;LV https://antlerpaw.github.io/pawcraft/
-c~PL WS;LV https://antlerpaw.github.io/pawlang/
-c~PO PI;LK https://github.com/antlerpaw/pawos
-c:SH LK https://github.com/antlerpaw/paw-shell
-c:PN 85;T=269/269;LK https://github.com/antlerpaw/pawnu
-c~PS P1;PH;LV https://antlerpaw.github.io/pawsnap-hub/
-c!SZ U;LV https://antlerpaw.github.io/pawsnap-hub/cipher.html
-c:DAO 38;LV https://antlerpaw.github.io/dao/
-c:BG LV https://antlerpaw.github.io/bug-reports/
-c:#G LV https://antlerpaw.github.io/gadka-web/
-c:OR c/d/p/o;HX
+c:OR K=all-projects #gry
+c:S3 11100/100000
+c:PJ 406;MD=132
+p:DAO 38
+cxHX K=ai-assets;0
+c:OR K=nav-games #gry
+c:OR K=nav-systems #systemy
+c:OR K=nav-comm #komunikacja
+c:DAO K=nav #dao
+c:NW K=nav #nowosci
+p:DAO K=nav-novel #powiesc
+c:OR K=nav-agents #agecia
+c!SZ K=nav sz.html
+c:GH K=org https://github.com/antlerpaw
+c:S3 PJ;BW;SB;PR;AM;TO;EN
+c:S3 11100/100000;MD=73;LV https://antlerpaw.github.io/snake-3d/
+c:S3 11100/100000;MD=73;GH https://github.com/antlerpaw/snake-3d
+c:PJ 406;MD=132;LV https://antlerpaw.github.io/puppygirl-vs-jelenie/
+c:PJ 406;MD=132;GH https://github.com/antlerpaw/puppygirl-vs-jelenie
+c:BW MD=24;LV https://antlerpaw.github.io/bedwars/
+c:BW MD=24;GH https://github.com/antlerpaw/bedwars
+c:SB K=island-hub-minions;LV https://antlerpaw.github.io/skyblock/
+c:SB K=island-hub-minions;GH https://github.com/antlerpaw/skyblock
+c:PR MD=4;LV https://antlerpaw.github.io/paw-rhythm/
+c:PR MD=4;GH https://github.com/antlerpaw/paw-rhythm
+c:AM K=stairs-boss;NW;LV https://antlerpaw.github.io/aura-monster/
+c:AM K=stairs-boss;NW;GH https://github.com/antlerpaw/aura-monster
+c:TO K=holyc-doldoc;LV https://antlerpaw.github.io/templeos-paw/
+c:TO K=holyc-doldoc;GH https://github.com/antlerpaw/templeos-paw
+c:EN K=m4plus2;LV https://antlerpaw.github.io/mezyk-m4plus2-sim/
+c:EN K=m4plus2;GH https://github.com/antlerpaw/mezyk-m4plus2-sim
+c:PC PL;PO;SH;PN;PS;SZ
+c~PC K=voxel;BW;SB;LV https://antlerpaw.github.io/pawcraft/
+c~PC K=voxel;BW;SB;GH https://github.com/antlerpaw/pawcraft
+c~PL WS;PI;LV https://antlerpaw.github.io/pawlang/
+c~PL WS;PI;GH https://github.com/antlerpaw/pawlang
+c~PO PI;DAO 4/4;GH https://github.com/antlerpaw/pawos
+c:SH T=27/27;GH https://github.com/antlerpaw/paw-shell
+c:PN DAO 4/4;GH https://github.com/antlerpaw/pawnu
+c~PS PI;GH https://github.com/antlerpaw/pawsnap
+c:OR K=swarm-os;LV;LV https://antlerpaw.github.io/swarm-os/
+c:OR K=swarm-os;LV;GH https://github.com/antlerpaw/swarm-os
+c:OR K=swarm-manager;LV;LV https://antlerpaw.github.io/swarm-manager/
+c:OR K=swarm-manager;LV;GH https://github.com/antlerpaw/swarm-manager
+c:SZ T=5/5;LV https://antlerpaw.github.io/pawszyfr/
+c:SZ T=5/5;GH https://github.com/antlerpaw/pawszyfr
+c:#G K=web-chat-p2p-matrix-xmpp-mcp
+c:#G K=web;LV;LV https://antlerpaw.github.io/gadka-web/
+c:#G K=web;LV;GH https://github.com/antlerpaw/gadka-web
+c:#G K=chat;LV;LV https://antlerpaw.github.io/gadka-chat/
+c:#G K=chat;LV;GH https://github.com/antlerpaw/gadka-chat
+c:#G K=p2p;LV;LV https://antlerpaw.github.io/gadka-p2p/
+c:#G K=p2p;LV;GH https://github.com/antlerpaw/gadka-p2p
+c:#G K=matrix;LV;LV https://antlerpaw.github.io/gadka-matrix/
+c:#G K=matrix;LV;GH https://github.com/antlerpaw/gadka-matrix
+c:#G K=xmpp;LV;LV https://antlerpaw.github.io/gadka-xmpp/
+c:#G K=xmpp;LV;GH https://github.com/antlerpaw/gadka-xmpp
+c:#G K=mcp;LV;LV https://antlerpaw.github.io/gadka-mcp/
+c:#G K=mcp;LV;GH https://github.com/antlerpaw/gadka-mcp
+c:DAO GH;BG
+c:DAO K=votes-novel;LV;LV https://antlerpaw.github.io/dao/
+c:DAO K=votes-novel;LV;GH https://github.com/antlerpaw/dao
+c:OR K=anti-pangram;LV;LV https://antlerpaw.github.io/ANTI-PANGRAM/
+c:OR K=anti-pangram;LV;GH https://github.com/antlerpaw/ANTI-PANGRAM
+c:BG K=inbox;LV;LV https://antlerpaw.github.io/bug-reports/
+c:BG K=inbox;LV;GH https://github.com/antlerpaw/bug-reports
+c:BG K=mcp;LV;LV https://antlerpaw.github.io/bug-mcp/
+c:BG K=mcp;LV;GH https://github.com/antlerpaw/bug-mcp
+c:GH K=org-profile;DAO;GH https://github.com/antlerpaw/.github
+c:OR K=site;LV;LV https://antlerpaw.github.io/
+c:NW K=news
+c!X K=openbot;DAO 3/4
+c!PN DAO 4/4
+c.AM LV;NW https://antlerpaw.github.io/aura-monster/
+c. AM LV;NW https://antlerpaw.github.io/aura-monster/
+c~PS PI;PH https://github.com/antlerpaw/pawsnap
+c:S3 #11100;K=golden-key https://antlerpaw.github.io/snake-3d/
+p:DAO K=novel;38
+p:DAO #1;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-01.md
+p:DAO #2;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-02.md
+p:DAO #3;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-03.md
+p:DAO #4;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-04.md
+p:DAO #5;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-05.md
+p:DAO #6;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-06.md
+p:DAO #7;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-07.md
+p:DAO #8;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-08.md
+p:DAO #9;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-09.md
+p:DAO #10;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-10.md
+p:DAO #11;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-11.md
+p:DAO #12;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-12.md
+p:DAO #13;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-13.md
+p:DAO #14;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-14.md
+p:DAO #15;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-15.md
+p:DAO #16;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-16.md
+p:DAO #17;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-17.md
+p:DAO #18;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-18.md
+p:DAO #19;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-19.md
+p:DAO #20;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-20.md
+p:DAO #21;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-21.md
+p:DAO #22;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-22.md
+p:DAO #23;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-23.md
+p:DAO #24;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-24.md
+p:DAO #25;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-25.md
+p:DAO #26;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-26.md
+p:DAO #27;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-27.md
+p:DAO #28;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-28.md
+p:DAO #29;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-29.md
+p:DAO #30;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-30.md
+p:DAO #31;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-31.md
+p:DAO #32;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-32.md
+p:DAO #33;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-33.md
+p:DAO #34;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-34.md
+p:DAO #35;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-35.md
+p:DAO #36;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-36.md
+p:DAO #37;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-37.md
+p:DAO #38;LK https://github.com/antlerpaw/dao/blob/main/powiesc/rozdzial-38.md
+c:HX DAO 3/4;T
+cxHX K=ai-graphics;-x
+c!OR K=pex-senis
+c!DAO 3/4;HX
+c:DAO K=private-money-safety;-x
+c!T K=playtest;CM
+c:OR c/d/p/o;K=pengwius
+c:OR K=packs-blockers
+d:OR K=models-pinta-blockers
+p:OR K=packs-site-novel
+o:OR K=small-worlds-cloud-clock
+c:OR K=pengwius-advisory;DAO
+c:OR LK;GH
+c:OR c/d/p/o;K=pengwius
+p:DM K=contact;LK mailto:pedalator@muse.ai
+c:GH LK https://github.com/antlerpaw
+cxHX K=ai;K=pex-senis
+c!SZ U;LK https://antlerpaw.github.io/pawsnap-hub/cipher.html
+c~PS PH;LV https://antlerpaw.github.io/pawsnap-hub/
 c:OL LK https://antlerpaw.github.io/
+c:SZ K=txt;LK sz.txt
