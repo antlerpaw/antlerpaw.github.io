@@ -1,0 +1,21 @@
+c:OR 29;23;SZ=v3;DAO 3/4;HX
+c:S3 11100/100000;LV https://antlerpaw.github.io/snake-3d/
+c:PJ 406;LV https://antlerpaw.github.io/puppygirl-vs-jelenie/
+c:BW LV https://antlerpaw.github.io/bedwars/
+c:SB LV https://antlerpaw.github.io/skyblock/
+c:PR LV https://antlerpaw.github.io/paw-rhythm/
+c:AM LV https://antlerpaw.github.io/aura-monster/
+c:TO LV https://antlerpaw.github.io/templeos-paw/
+c:EN LV https://antlerpaw.github.io/mezyk-m4plus2-sim/
+c~PC V=0.8.0;LV https://antlerpaw.github.io/pawcraft/
+c~PL WS;LV https://antlerpaw.github.io/pawlang/
+c~PO PI;LK https://github.com/antlerpaw/pawos
+c:SH LK https://github.com/antlerpaw/paw-shell
+c:PN 85;T=269/269;LK https://github.com/antlerpaw/pawnu
+c~PS P1;PH;LV https://antlerpaw.github.io/pawsnap-hub/
+c!SZ U;LV https://antlerpaw.github.io/pawsnap-hub/cipher.html
+c:DAO 38;LV https://antlerpaw.github.io/dao/
+c:BG LV https://antlerpaw.github.io/bug-reports/
+c:#G LV https://antlerpaw.github.io/gadka-web/
+c:OR c/d/p/o;HX
+c:OL LK https://antlerpaw.github.io/
