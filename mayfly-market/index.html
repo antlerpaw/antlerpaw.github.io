@@ -1,19 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MAYFLY MARKET — Ten Seconds</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MAYFLY MARKET v2 — Ten Seconds</title><!-- pex i senis -->
 <style>html,body{margin:0;height:100%;background:#0b1026;color:#ffe9b0;font-family:Georgia,serif;overflow:hidden}canvas{display:block;margin:auto;touch-action:none;background:linear-gradient(#131a3d,#24143d 60%,#3a1c2e)}</style></head>
 <body><canvas id="c" width="720" height="1280"></canvas><script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H;
 function fit(){const s=Math.min(innerWidth/720,innerHeight/1280);cv.style.width=720*s+'px';cv.style.height=1280*s+'px'}addEventListener('resize',fit);fit();
-let state='title',t=10,round=1,score=0,best=+localStorage.mayflyBest||0,quota=6,caught=0,combo=0,stamps=0,flies=[],lantern={x:360,y:980},last=performance.now(),msg='';
+let paused=false,fever=0,state='title',t=10,round=1,score=0,best=+localStorage.mayflyBest||0,quota=6,caught=0,combo=0,stamps=0,flies=[],lantern={x:360,y:980},last=performance.now(),msg='';
 function spawn(){flies.push({x:60+Math.random()*600,y:220+Math.random()*650,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*120,r:14+Math.random()*10,gold:Math.random()<.15,ph:Math.random()*6})}
 function start(){state='play';t=10;caught=0;combo=0;quota=5+round;flies=[];for(let i=0;i<9;i++)spawn()}
 function end(win){state='over';if(win){stamps++;score+=100*round;msg='ORDER FILLED. Stamp earned.'}else msg='The market closes. Your light goes out.';best=Math.max(best,score);localStorage.mayflyBest=best}
 function pos(e){const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*720/r.width,y:(p.clientY-r.top)*1280/r.height}}
 function down(e){e.preventDefault();const p=pos(e);if(state!=='play'){if(state==='over'&&msg.startsWith('ORDER'))round++;start();return}lantern=p}
-cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',e=>{if(state==='play')lantern=pos(e)});
+cv.addEventListener('pointerdown',down);document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now()});addEventListener('keydown',e=>{const k={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],ArrowDown:[0,60]}[e.key];if(k){e.preventDefault();if(state!=='play'){down(e);return}lantern.x=Math.max(40,Math.min(680,lantern.x+k[0]));lantern.y=Math.max(180,Math.min(1100,lantern.y+k[1]))}});cv.addEventListener('pointermove',e=>{if(state==='play')lantern=pos(e)});
 function draw(now){let dt=Math.min(.05,(now-last)/1000);last=now;const slow=t<1&&state==='play';if(slow)dt*=.35;
- if(state==='play'){t-=dt;if(t<=0){t=0;end(caught>=quota)}
+ if(state==='play'&&!paused){t-=dt;fever=Math.max(0,fever-dt);if(t<=0){t=0;end(caught>=quota)}
   for(const f of flies){f.x+=f.vx*dt;f.y+=f.vy*dt;f.ph+=dt*4;if(f.x<40||f.x>680)f.vx*=-1;if(f.y<180||f.y>900)f.vy*=-1;
-   if(Math.hypot(f.x-lantern.x,f.y-lantern.y)<95){f.dead=1;caught++;combo++;score+=(f.gold?30:10)*Math.max(1,Math.floor(combo/5));if(caught>=quota)end(true)}}
+   if(Math.hypot(f.x-lantern.x,f.y-lantern.y)<(fever>0?140:95)){f.dead=1;caught++;combo++;if(f.gold)fever=2;score+=(f.gold?30:10)*(fever>0?2:1)*Math.max(1,Math.floor(combo/5));if(caught>=quota)end(true)}}
   flies=flies.filter(f=>!f.dead);while(flies.length<9)spawn()}
  const dim=state==='play'?t/10:1;x.clearRect(0,0,720,1280);
  // stalls
@@ -24,10 +24,10 @@ function draw(now){let dt=Math.min(.05,(now-last)/1000);last=now;const slow=t<1&
  x.strokeStyle='#ffd76e';x.lineWidth=6;x.strokeRect(lantern.x-34,lantern.y-48,68,96);x.fillStyle='#fff3c4';x.beginPath();x.arc(lantern.x,lantern.y,20+6*Math.sin(now/150),0,7);x.fill();
  for(const f of flies){x.fillStyle=f.gold?'#ffd700':'#b8ffb0';x.globalAlpha=.65+.35*Math.sin(f.ph);x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();x.globalAlpha=1}
  x.textAlign='center';x.fillStyle='#ffe9b0';
- if(state==='title'){x.font='bold 92px Georgia';x.fillText('MAYFLY',360,330);x.fillText('MARKET',360,430);x.font='34px Georgia';x.fillText('You live ten seconds.',360,540);x.fillText('Drag the lantern. Catch fireflies.',360,600);x.fillText('Fill the order before your light dies.',360,660);x.font='bold 44px Georgia';x.fillText('TAP TO LIVE',360,820)}
+ if(state==='title'){x.font='bold 92px Georgia';x.fillText('MAYFLY',360,330);x.fillText('MARKET',360,430);x.font='34px Georgia';x.fillText('You live ten seconds.',360,540);x.fillText('Drag the lantern (or arrow keys). Catch fireflies.',360,600);x.fillText('Fill the order before your light dies.',360,660);x.font='bold 44px Georgia';x.fillText('TAP TO LIVE',360,820)}
  else{x.font='bold 54px Georgia';x.fillText(t.toFixed(1),360,90);x.fillStyle='#3a2a55';x.fillRect(110,115,500,22);x.fillStyle=slow?'#ff8fb0':'#ffd76e';x.fillRect(110,115,500*t/10,22);
   x.fillStyle='#ffe9b0';x.font='36px Georgia';x.fillText('Order '+caught+' / '+quota+'   Combo x'+combo,360,190);x.fillText('Score '+score+'   Best '+best+'   Stamps '+'★'.repeat(stamps),360,1240);
-  if(slow){x.font='bold 44px Georgia';x.fillText('LAST SECOND',360,260)}
+  if(slow||fever>0){x.font='bold 44px Georgia';x.fillText(fever>0?'GOLD FEVER':'LAST SECOND',360,260)}
   if(state==='over'){x.fillStyle='rgba(5,5,20,.72)';x.fillRect(0,420,720,420);x.fillStyle='#ffe9b0';x.font='bold 58px Georgia';x.fillText(msg.startsWith('ORDER')?'STAMPED!':'LIGHT OUT',360,570);x.font='32px Georgia';x.fillText(msg,360,650);x.fillText('Caught '+caught+' / '+quota+' — Score '+score,360,720);x.font='bold 40px Georgia';x.fillText('TAP TO LIVE AGAIN',360,800)}}
  requestAnimationFrame(draw)}requestAnimationFrame(draw);
 </script></body></html>
