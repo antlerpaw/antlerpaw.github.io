@@ -61,3 +61,31 @@ test('checks link targets exist on disk', async () => {
     assert.ok(errors.some((error) => error.includes('Missing local target')));
   } finally { await rm(temp, { recursive: true, force: true }); }
 });
+
+test('rejects local links to directories without an index document', async () => {
+  const temp = await mkdtemp(resolve(tmpdir(), 'check-site-'));
+  try {
+    await mkdir(resolve(temp, 'assets'));
+    const errors = await validateDocuments({ 'index.html': valid('<a href="assets">Assets</a>') }, temp);
+    assert.ok(errors.some((error) => error.includes('Missing local target or directory index: assets')));
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});
+
+test('accepts directory links when a static index document exists', async () => {
+  const temp = await mkdtemp(resolve(tmpdir(), 'check-site-'));
+  try {
+    await mkdir(resolve(temp, 'docs'));
+    await writeFile(resolve(temp, 'docs', 'index.html'), valid());
+    const errors = await validateDocuments({ 'index.html': valid('<a href="docs/">Docs</a>') }, temp);
+    assert.deepEqual(errors, []);
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});
+
+test('accepts existing file targets with query strings and fragments', async () => {
+  const temp = await mkdtemp(resolve(tmpdir(), 'check-site-'));
+  try {
+    await writeFile(resolve(temp, 'page.html'), valid('<div id="part"></div>'));
+    const errors = await validateDocuments({ 'index.html': valid('<a href="page.html?view=full#part">Page</a>') }, temp);
+    assert.deepEqual(errors, []);
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});

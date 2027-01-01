@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dependency-free checks for the static site's primary HTML documents.
-import { readFile, access } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +8,15 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:(["'])(.*?)\\1|([^\\s>]+))`, 'is'))?.slice(2).find((value) => value !== undefined) ?? null;
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gis'))].map((match) => match[0]);
+
+async function isValidLocalTarget(targetPath) {
+  try {
+    const targetStat = await stat(targetPath);
+    if (targetStat.isFile()) return true;
+    if (!targetStat.isDirectory()) return false;
+    return (await stat(resolve(targetPath, 'index.html'))).isFile();
+  } catch { return false; }
+}
 
 export async function validateDocuments(documents, siteRoot = root) {
   const errors = [];
@@ -63,12 +72,10 @@ export async function validateDocuments(documents, siteRoot = root) {
       }
       if (fragment) {
         if (documents[targetName] === undefined) {
-          try { await access(targetPath); }
-          catch { report(`Missing local target: ${href}`); }
+          if (!(await isValidLocalTarget(targetPath))) report(`Missing local target or directory index: ${href}`);
         }
       } else {
-        try { await access(targetPath); }
-        catch { report(`Missing local target: ${href}`); }
+        if (!(await isValidLocalTarget(targetPath))) report(`Missing local target or directory index: ${href}`);
       }
     }
   }
