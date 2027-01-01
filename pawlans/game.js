@@ -12,6 +12,20 @@ function normalizuj(s){
 }
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h;}
 function slowoDnia(dataISO){return SLOWA[hash("pawlans:"+dataISO)%SLOWA.length];}
+function poprawnaProba(proba){return SLOWA.includes(normalizuj(proba));}
+function odtworzPartie(zapis,dataISO,cel){
+  if(!zapis||typeof zapis!=="object"||zapis.data!==dataISO||!Array.isArray(zapis.proby)||zapis.proby.length>6)return null;
+  const proby=[];const oceny=[];let koniec=false,wygrana=false;
+  for(const surowa of zapis.proby){
+    const p=normalizuj(surowa);
+    if(p.length!==5||!poprawnaProba(p)||koniec)return null;
+    const o=ocen(p,cel);proby.push(p);oceny.push(o);
+    if(p===cel){koniec=true;wygrana=true;}
+    else if(proby.length===6)koniec=true;
+  }
+  if(zapis.koniec!==koniec||koniec&&zapis.wygrana!==wygrana)return null;
+  return {proby,oceny,koniec,wygrana};
+}
 /* ocena: 2 = na miejscu, 1 = jest gdzie indziej, 0 = brak; duplikaty uczciwie */
 function ocen(proba,cel){
   proba=normalizuj(proba);cel=normalizuj(cel);
@@ -35,6 +49,6 @@ function liniaLansu(dataISO,proby,oceny,streak){
   const wynik=oceny.length&&oceny[oceny.length-1].every(v=>v===2)?proby.length+"/6":"X/6";
   return "PAWLANS "+dataISO+" "+wynik+" 🔥"+streak+"\n"+siatka+"\npex i senis lansują się ze mną 🐾";
 }
-const api={SLOWA,normalizuj,hash,slowoDnia,ocen,wczoraj,nowyStreak,liniaLansu};
+const api={SLOWA,normalizuj,hash,slowoDnia,poprawnaProba,odtworzPartie,ocen,wczoraj,nowyStreak,liniaLansu};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof window!=="undefined")window.Pawlans=api;

@@ -49,6 +49,8 @@ var plansza=document.getElementById("plansza"),status=document.getElementById("s
     wpis=document.getElementById("wpis"),streakEl=document.getElementById("streak"),
     lans=document.getElementById("lans"),kopiuj=document.getElementById("kopiuj");
 function stan(){try{return JSON.parse(localStorage.getItem("pawlans")||"null");}catch(e){return null;}}
+var pamiecPartii=null;
+function zapiszPartie(){pamiecPartii={data:dzis,proby:proby.slice(),koniec:koniec,wygrana:koniec&&proby[proby.length-1]===cel};try{localStorage.setItem("pawlans-partia",JSON.stringify(pamiecPartii));}catch(e){status.textContent="Postęp działa do odświeżenia; przeglądarka nie pozwala go zapisać.";}}
 function pokazStreak(){var s=stan();streakEl.textContent=s?("🔥 streak "+s.streak+" · rekord "+s.best+" · wygrane "+s.wins+"/"+s.played):"🔥 streak 0 — wygraj dziś i zacznij serię";}
 function rysuj(){
   plansza.innerHTML="";
@@ -60,6 +62,7 @@ function rysuj(){
 }
 function finisz(wygrana){
   koniec=true;wpis.disabled=true;document.getElementById("zgadnij").disabled=true;
+  zapiszPartie();
   var s=G.nowyStreak(stan(),dzis,wygrana);
   try{localStorage.setItem("pawlans",JSON.stringify(s));}catch(e){}
   status.textContent=wygrana?("🎉 Lans! Słowo dnia to "+cel+" — w "+proby.length+"/6.") : ("💀 Koniec prób. Słowo dnia to "+cel+". Jutro nowe.");
@@ -70,15 +73,27 @@ document.getElementById("forma").addEventListener("submit",function(ev){
   ev.preventDefault();if(koniec)return;
   var p=G.normalizuj(wpis.value);
   if(p.length!==5){status.textContent="Wpisz dokładnie 5 liter.";return;}
+  if(!G.poprawnaProba(p)){status.textContent="Tego słowa nie ma w słowniku. Spróbuj słowa PawLang.";return;}
+  if(proby.includes(p)){status.textContent="To słowo już było. Wpisz inną próbę.";return;}
   proby.push(p);oceny.push(G.ocen(p,cel));wpis.value="";rysuj();
+  zapiszPartie();
   if(p===cel)finisz(true);
   else if(proby.length>=6)finisz(false);
   else status.textContent="Próba "+proby.length+"/6 — dalej, lans czeka.";
   wpis.focus();
 });
 kopiuj.addEventListener("click",function(){
-  if(navigator.clipboard)navigator.clipboard.writeText(lans.textContent).then(function(){kopiuj.textContent="Skopiowane ✓";});
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lans.textContent).then(function(){kopiuj.textContent="Skopiowane ✓";},function(){status.textContent="Nie udało się skopiować. Zaznacz i skopiuj wynik ręcznie.";});
+  else status.textContent="Schowek niedostępny. Zaznacz i skopiuj wynik ręcznie.";
 });
+try{
+  var zapis=JSON.parse(localStorage.getItem("pawlans-partia")||"null");
+  var odtworzona=G.odtworzPartie(zapis,dzis,cel);
+  if(odtworzona){proby=odtworzona.proby;oceny=odtworzona.oceny;koniec=odtworzona.koniec;
+    if(koniec){wpis.disabled=true;document.getElementById("zgadnij").disabled=true;var s=stan();status.textContent=odtworzona.wygrana?"Dzisiejsza partia już wygrana — wynik przywrócony.":"Dzisiejsza partia zakończona — wynik przywrócony.";lans.textContent=G.liniaLansu(dzis,proby,oceny,s?s.streak:0);lans.style.display="block";kopiuj.style.display="inline-block";}
+    else status.textContent="Przywrócono dzisiejsze próby: "+proby.length+"/6.";
+  }else if(zapis&&zapis.data===dzis){status.textContent="Zapis partii był uszkodzony i został pominięty.";}
+}catch(e){status.textContent="Nie udało się odczytać zapisu partii. Możesz zacząć bez niego.";}
 rysuj();pokazStreak();wpis.focus();
 })();
 </script></body></html>

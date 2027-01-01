@@ -13,6 +13,24 @@ t("słowo dnia deterministyczne i ze słownika",()=>{
   assert.ok(G.SLOWA.includes(G.slowoDnia("2027-01-01")));
 });
 t("normalizacja polskich znaków",()=>assert.strictEqual(G.normalizuj("łąpka!"),"LAPKA"));
+t("walidacja próby akceptuje tylko słowa słownika po normalizacji",()=>{
+  assert.strictEqual(G.poprawnaProba("łąpka"),true);
+  assert.strictEqual(G.poprawnaProba("ABCDE"),false);
+  assert.strictEqual(G.poprawnaProba("LAP"),false);
+});
+t("odtwarzanie partii przelicza oceny i zachowuje niedokończone próby",()=>{
+  const s=G.odtworzPartie({data:"2027-01-01",proby:["PAZUR"],koniec:false,wygrana:false},"2027-01-01","LAPKA");
+  assert.deepStrictEqual(s,{proby:["PAZUR"],oceny:[G.ocen("PAZUR","LAPKA")],koniec:false,wygrana:false});
+});
+t("odtwarzanie partii przywraca stan końcowy i odrzuca błędne lub obce zapisy",()=>{
+  const wygrana=G.odtworzPartie({data:"2027-01-01",proby:["LAPKA"],koniec:true,wygrana:true},"2027-01-01","LAPKA");
+  assert.strictEqual(wygrana.koniec,true);assert.strictEqual(wygrana.wygrana,true);
+  assert.strictEqual(G.odtworzPartie({data:"2026-12-31",proby:[]},"2027-01-01","LAPKA"),null);
+  assert.strictEqual(G.odtworzPartie({data:"2027-01-01",proby:["XXXXX"]},"2027-01-01","LAPKA"),null);
+  assert.strictEqual(G.odtworzPartie({data:"2027-01-01",proby:["LAPKA","PAZUR"],koniec:true,wygrana:true},"2027-01-01","LAPKA"),null);
+  assert.strictEqual(G.odtworzPartie({data:"2027-01-01",proby:["PAZUR"],koniec:true,wygrana:false},"2027-01-01","LAPKA"),null);
+  assert.strictEqual(G.odtworzPartie({data:"2027-01-01",proby:Array(7).fill("PAZUR")},"2027-01-01","LAPKA"),null);
+});
 t("ocena: trafienie w punkt",()=>assert.deepStrictEqual(G.ocen("LAPKA","LAPKA"),[2,2,2,2,2]));
 t("ocena: duplikaty uczciwie",()=>{
   /* cel LAPKA ma jedno P; próba PPXYZ: tylko jedno P żółte */
