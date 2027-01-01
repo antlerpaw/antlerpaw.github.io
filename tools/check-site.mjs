@@ -40,6 +40,7 @@ export async function validateDocuments(documents, siteRoot = root) {
     if (!hasMeta('property', 'og:title')) report('Missing or empty og:title.');
     if (!hasMeta('property', 'og:description')) report('Missing or empty og:description.');
     if (!tags(html, 'title').length) report('Missing document title.');
+    if (!tags(html, 'meta').some((tag) => attr(tag, 'name')?.toLowerCase() === 'viewport' && Boolean(attr(tag, 'content')?.trim()))) report('Missing or empty viewport meta tag.');
 
     for (const [index, tag] of tags(html, 'img').entries()) {
       if (attr(tag, 'alt') === null) report(`Image ${index + 1} is missing alt text (use alt="" when decorative).`);
@@ -53,6 +54,30 @@ export async function validateDocuments(documents, siteRoot = root) {
     }
     const duplicateIds = new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
     for (const duplicate of duplicateIds) report(`Duplicate id: ${duplicate}`);
+
+    // Catch common keyboard and screen-reader failures with small static checks.
+    for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)) {
+      const tag = `<a ${match[1]}>`;
+      if (attr(tag, 'href') === null) continue;
+      const text = match[2].replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim();
+      const label = attr(tag, 'aria-label')?.trim();
+      const labelledBy = attr(tag, 'aria-labelledby')?.trim();
+      if (!text && !label && !labelledBy) report('Link has no accessible name.');
+      if (labelledBy && !labelledBy.split(/\s+/).every((id) => idSet.has(id))) report(`Link references missing aria-labelledby target: ${labelledBy}`);
+    }
+    for (const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button\s*>/gi)) {
+      const tag = `<button ${match[1]}>`;
+      const text = match[2].replace(/<[^>]*>/g, '').trim();
+      if (!text && !attr(tag, 'aria-label')?.trim() && !attr(tag, 'aria-labelledby')?.trim()) report('Button has no accessible name.');
+    }
+    for (const tag of tags(html, 'input')) {
+      const type = (attr(tag, 'type') ?? 'text').toLowerCase();
+      if (['hidden', 'submit', 'button', 'reset', 'image'].includes(type)) continue;
+      const id = attr(tag, 'id');
+      const labelled = id && tags(html, 'label').some((label) => attr(label, 'for') === id);
+      const wrapped = tags(html, 'label').some((label) => new RegExp(`<input\\b[^>]*\\bid\\s*=\\s*(["'])${id ?? '(?!)'}\\1`, 'i').test(label));
+      if (!labelled && !wrapped && !attr(tag, 'aria-label')?.trim() && !attr(tag, 'aria-labelledby')?.trim()) report('Input has no accessible label.');
+    }
 
     for (const match of html.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gis)) {
       const href = match[2].trim();

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { validateDocuments } from './check-site.mjs';
 
-const valid = (body = '') => `<!doctype html><html lang="pl"><head><title>Example</title><meta name="description" content="Description"><meta property="og:title" content="Example"><meta property="og:description" content="Description"></head><body>${body}</body></html>`;
+const valid = (body = '') => `<!doctype html><html lang="pl"><head><title>Example</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Description"><meta property="og:title" content="Example"><meta property="og:description" content="Description"></head><body>${body}</body></html>`;
 
 test('accepts valid documents and cross-document fragments', async () => {
   const temp = await mkdtemp(resolve(tmpdir(), 'check-site-'));
@@ -88,4 +88,19 @@ test('accepts existing file targets with query strings and fragments', async () 
     const errors = await validateDocuments({ 'index.html': valid('<a href="page.html?view=full#part">Page</a>') }, temp);
     assert.deepEqual(errors, []);
   } finally { await rm(temp, { recursive: true, force: true }); }
+});
+
+test('checks accessible names for links, buttons, and form inputs', async () => {
+  const errors = await validateDocuments({ 'index.html': valid('<a href="page.html"><svg aria-hidden="true"></svg></a><button type="button"></button><input id="query"><a href="page.html" aria-label="Open page">🔎</a>') });
+  assert.ok(errors.some((error) => error.includes('Link has no accessible name')));
+  assert.ok(errors.some((error) => error.includes('Button has no accessible name')));
+  assert.ok(errors.some((error) => error.includes('Input has no accessible label')));
+  assert.equal(errors.filter((error) => error.includes('accessible name')).length, 2);
+});
+
+test('reports missing viewport metadata and broken aria-labelledby references', async () => {
+  const html = valid('<a href="page.html" aria-labelledby="missing"></a>').replace('<meta name="viewport" content="width=device-width,initial-scale=1">', '');
+  const errors = await validateDocuments({ 'index.html': html });
+  assert.ok(errors.some((error) => error.includes('viewport meta')));
+  assert.ok(errors.some((error) => error.includes('missing aria-labelledby target')));
 });
