@@ -1,0 +1,62 @@
+export function normalizeCatalogText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pl-PL')
+    .replace(/ł/g, 'l')
+    .trim();
+}
+
+export function filterCatalogItems(items, { query = '', category = 'all' } = {}) {
+  const terms = normalizeCatalogText(query).split(/\s+/).filter(Boolean);
+  return items.filter((item) => {
+    const text = normalizeCatalogText(`${item.title ?? ''} ${item.description ?? ''} ${item.keywords ?? ''}`);
+    const words = text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const matchesText = terms.every((term) => words.some((word) => word.startsWith(term)));
+    const matchesCategory = category === 'all' || item.category === category;
+    return matchesText && matchesCategory;
+  });
+}
+
+export function connectCatalogFilter(root = document) {
+  const form = root.querySelector('[data-catalog-filter]');
+  if (!form) return;
+  const input = form.querySelector('#katalog-szukaj');
+  const select = form.querySelector('#katalog-dzial');
+  const status = root.querySelector('#katalog-wyniki');
+  const cards = [...root.querySelectorAll('[data-katalog-item]')];
+  const items = cards.map((card) => ({
+    card,
+    title: card.querySelector('h3')?.textContent ?? '',
+    description: [...card.querySelectorAll('p')].map((p) => p.textContent).join(' '),
+    keywords: card.dataset.keywords ?? '',
+    category: card.dataset.kategoria,
+  }));
+
+  const update = () => {
+    const matches = new Set(filterCatalogItems(items, { query: input.value, category: select.value }));
+    for (const item of items) item.card.hidden = !matches.has(item);
+    const count = matches.size;
+    status.textContent = count === 0
+      ? 'Brak pasujących pozycji. Zmień wyszukiwanie lub wybierz inny dział.'
+      : `Widoczne pozycje: ${count} z ${items.length}.`;
+  };
+
+  input.addEventListener('input', update);
+  select.addEventListener('change', update);
+  form.addEventListener('reset', () => requestAnimationFrame(update));
+  form.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && input.value) {
+      input.value = '';
+      update();
+      event.preventDefault();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+      event.preventDefault();
+      input.focus();
+    }
+  });
+  update();
+}
