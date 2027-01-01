@@ -34,6 +34,13 @@ export async function validateDocuments(documents, siteRoot = root) {
 
     for (const [index, tag] of tags(html, 'img').entries()) {
       if (attr(tag, 'alt') === null) report(`Image ${index + 1} is missing alt text (use alt="" when decorative).`);
+      const width = attr(tag, 'width')?.trim();
+      const height = attr(tag, 'height')?.trim();
+      if (!width || !/^\d+(?:\.\d+)?$/.test(width) || Number(width) <= 0 || !height || !/^\d+(?:\.\d+)?$/.test(height) || Number(height) <= 0) {
+        report(`Image ${index + 1} must declare positive numeric width and height attributes.`);
+      }
+      const loading = attr(tag, 'loading')?.trim().toLowerCase();
+      if (loading !== 'lazy' && loading !== 'eager') report(`Image ${index + 1} must declare loading="lazy" or loading="eager".`);
     }
     const duplicateIds = new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
     for (const duplicate of duplicateIds) report(`Duplicate id: ${duplicate}`);

@@ -12,11 +12,26 @@ test('accepts valid documents and cross-document fragments', async () => {
   try {
     await writeFile(resolve(temp, 'page.html'), valid());
     const errors = await validateDocuments({
-      'index.html': valid('<a href="page.html#target">Go</a><img src="logo.png" alt="Logo"><div id="home"></div>'),
+      'index.html': valid('<a href="page.html#target">Go</a><img src="logo.png" alt="Logo" width="72" height="64" loading="lazy"><div id="home"></div>'),
       'page.html': valid('<div id="target"></div>'),
     }, temp);
     assert.deepEqual(errors, []);
   } finally { await rm(temp, { recursive: true, force: true }); }
+});
+
+test('accepts images with positive dimensions and an explicit loading strategy', async () => {
+  const errors = await validateDocuments({
+    'index.html': valid('<img src="hero.png" alt="Hero" width="640" height="360" loading="eager"><img src="tile.png" alt="Tile" width="320" height="200" loading="lazy">'),
+  });
+  assert.deepEqual(errors, []);
+});
+
+test('reports images with missing, invalid, or non-positive dimensions and loading mode', async () => {
+  const errors = await validateDocuments({
+    'index.html': valid('<img src="a.png" alt="A"><img src="b.png" alt="B" width="auto" height="0" loading="auto">'),
+  });
+  assert.equal(errors.filter((error) => error.includes('positive numeric width and height')).length, 2);
+  assert.equal(errors.filter((error) => error.includes('must declare loading=')).length, 2);
 });
 
 test('reports broken same-page and cross-page fragments', async () => {
