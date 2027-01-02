@@ -37,3 +37,58 @@ test('sortuje działami, a następnie nazwami i zachowuje wyszukiwanie oraz filt
   assert.deepEqual(sortCatalogItems(items, 'category').map((item) => item.title), ['Bedwars', 'Paw Rhythm', 'PawLang']);
   assert.deepEqual(filterCatalogItems(items, { query: 'gra', category: 'gry', sort: 'name-desc' }).map((item) => item.title), ['Paw Rhythm', 'Bedwars']);
 });
+
+test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem', async () => {
+  const { connectCatalogFilter } = await import('../assets/catalog-filter.mjs');
+  class Element {
+    constructor(properties = {}) { Object.assign(this, properties); this.listeners = {}; this.attributes = {}; }
+    addEventListener(type, listener) { this.listeners[type] = listener; }
+    dispatch(type, event = {}) { this.listeners[type]?.(event); }
+    setAttribute(name, value) { this.attributes[name] = value; }
+  }
+  const input = new Element({ value: '' });
+  const sort = new Element({ value: 'name-asc' });
+  const buttons = ['all', 'gry', 'systemy'].map((category) => new Element({ dataset: { catalogCategory: category } }));
+  const form = new Element();
+  form.querySelector = (selector) => ({ '#katalog-szukaj': input, '#katalog-sortowanie': sort })[selector];
+  form.querySelectorAll = () => buttons;
+  const status = new Element();
+  const empty = new Element();
+  const parents = Object.fromEntries(['gry', 'systemy'].map((category) => [category, { children: [], append(card) { this.children = this.children.filter((item) => item !== card); this.children.push(card); } }]));
+  const cards = items.map((item) => {
+    const card = new Element({ dataset: { kategoria: item.category }, parentElement: parents[item.category] });
+    card.querySelector = () => ({ textContent: item.title });
+    card.querySelectorAll = () => [{ textContent: item.description }];
+    card.parentElement.children.push(card);
+    return card;
+  });
+  const root = new Element();
+  root.querySelector = (selector) => ({ '[data-catalog-filter]': form, '#katalog-wyniki': status, '#katalog-pusto': empty })[selector];
+  root.querySelectorAll = () => cards;
+  const previousDocument = globalThis.document;
+  const previousAnimationFrame = globalThis.requestAnimationFrame;
+  globalThis.document = root;
+  globalThis.requestAnimationFrame = (callback) => callback();
+  try {
+    connectCatalogFilter(root);
+    assert.equal(status.textContent, 'Widoczne pozycje: 3 z 3.');
+    assert.equal(empty.hidden, true);
+    buttons[1].dispatch('click');
+    assert.deepEqual(buttons.map((button) => button.attributes['aria-pressed']), ['false', 'true', 'false']);
+    assert.deepEqual(cards.map((card) => card.hidden), [false, true, false]);
+    input.value = 'gra'; input.dispatch('input');
+    sort.value = 'name-desc'; sort.dispatch('change');
+    assert.deepEqual(parents.gry.children.filter((card) => !card.hidden), [cards[0], cards[2]]);
+    assert.equal(status.textContent, 'Widoczne pozycje: 2 z 3.');
+    buttons[2].dispatch('click');
+    assert.equal(status.textContent, 'Widoczne pozycje: 0 z 3.');
+    assert.equal(empty.hidden, false);
+    input.value = ''; sort.value = 'name-asc'; form.dispatch('reset');
+    assert.equal(status.textContent, 'Widoczne pozycje: 3 z 3.');
+    assert.equal(empty.hidden, true);
+    assert.deepEqual(buttons.map((button) => button.attributes['aria-pressed']), ['true', 'false', 'false']);
+  } finally {
+    globalThis.document = previousDocument;
+    globalThis.requestAnimationFrame = previousAnimationFrame;
+  }
+});

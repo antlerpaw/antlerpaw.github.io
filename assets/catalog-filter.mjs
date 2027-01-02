@@ -34,9 +34,11 @@ export function connectCatalogFilter(root = document) {
   const form = root.querySelector('[data-catalog-filter]');
   if (!form) return;
   const input = form.querySelector('#katalog-szukaj');
-  const select = form.querySelector('#katalog-dzial');
+  const categoryButtons = [...form.querySelectorAll('[data-catalog-category]')];
+  let category = 'all';
   const sortSelect = form.querySelector('#katalog-sortowanie');
   const status = root.querySelector('#katalog-wyniki');
+  const empty = root.querySelector('#katalog-pusto');
   const cards = [...root.querySelectorAll('[data-katalog-item]')];
   const items = cards.map((card) => ({
     card,
@@ -47,20 +49,30 @@ export function connectCatalogFilter(root = document) {
   }));
 
   const update = () => {
-    const matches = filterCatalogItems(items, { query: input.value, category: select.value, sort: sortSelect?.value });
+    const matches = filterCatalogItems(items, { query: input.value, category, sort: sortSelect?.value });
     const visible = new Set(matches);
     for (const item of items) item.card.hidden = !visible.has(item);
     for (const item of matches) item.card.parentElement.append(item.card);
     const count = matches.length;
-    status.textContent = count === 0
-      ? 'Brak pasujących pozycji. Zmień wyszukiwanie lub wybierz inny dział.'
-      : `Widoczne pozycje: ${count} z ${items.length}.`;
+    status.textContent = `Widoczne pozycje: ${count} z ${items.length}.`;
+    empty.hidden = count !== 0;
+    for (const button of categoryButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.catalogCategory === category));
+    }
   };
 
   input.addEventListener('input', update);
-  select.addEventListener('change', update);
+  for (const button of categoryButtons) {
+    button.addEventListener('click', () => {
+      category = button.dataset.catalogCategory;
+      update();
+    });
+  }
   sortSelect?.addEventListener('change', update);
-  form.addEventListener('reset', () => requestAnimationFrame(update));
+  form.addEventListener('reset', () => {
+    category = 'all';
+    requestAnimationFrame(update);
+  });
   form.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && input.value) {
       input.value = '';
