@@ -34,6 +34,17 @@ function ocen(proba,cel){
   for(let i=0;i<5;i++){if(wynik[i]!==2&&zostale[proba[i]]>0){wynik[i]=1;zostale[proba[i]]--;}}
   return wynik;
 }
+/* Najlepsza znana ocena litery pozostaje widoczna po kolejnych próbach. */
+function stanLiter(proby,oceny){
+  const wynik={};
+  proby.forEach((proba,r)=>{
+    for(let i=0;i<proba.length;i++){
+      const litera=proba[i],ocena=oceny[r][i];
+      wynik[litera]=Math.max(wynik[litera]??-1,ocena);
+    }
+  });
+  return wynik;
+}
 function wczoraj(dataISO){const d=new Date(dataISO+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}
 function nowyStreak(stan,dataISO,wygrana){
   stan=stan||{streak:0,best:0,lastWin:null,lastDay:null,played:0,wins:0};
@@ -49,6 +60,6 @@ function liniaLansu(dataISO,proby,oceny,streak){
   const wynik=oceny.length&&oceny[oceny.length-1].every(v=>v===2)?proby.length+"/6":"X/6";
   return "PAWLANS "+dataISO+" "+wynik+" 🔥"+streak+"\n"+siatka+"\npex i senis lansują się ze mną 🐾";
 }
-const api={SLOWA,normalizuj,hash,slowoDnia,poprawnaProba,odtworzPartie,ocen,wczoraj,nowyStreak,liniaLansu};
+const api={SLOWA,normalizuj,hash,slowoDnia,poprawnaProba,odtworzPartie,ocen,stanLiter,wczoraj,nowyStreak,liniaLansu};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof window!=="undefined")window.Pawlans=api;

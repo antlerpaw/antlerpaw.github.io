@@ -37,6 +37,17 @@ t("ocena: duplikaty uczciwie",()=>{
   assert.deepStrictEqual(G.ocen("PPXYZ","LAPKA"),[1,0,0,0,0]);
   assert.deepStrictEqual(G.ocen("AKPAL","LAPKA"),[1,1,2,1,1]);
 });
+t("podsumowanie liter zachowuje najlepszą ocenę także przy powtórzeniach",()=>{
+  const proby=["PPXYZ","AKPAL","PAZUR"];
+  const oceny=proby.map(p=>G.ocen(p,"LAPKA"));
+  const litery=G.stanLiter(proby,oceny);
+  assert.strictEqual(litery.P,2);
+  assert.strictEqual(litery.A,2);
+  assert.strictEqual(litery.K,1);
+  assert.strictEqual(litery.X,0);
+  assert.deepStrictEqual(G.stanLiter([],[]),{});
+  assert.strictEqual(G.stanLiter(["PPXYZ"],[G.ocen("PPXYZ","LAPKA")]).P,1);
+});
 t("streak: wygrana po wygranej rośnie, przerwa resetuje do 1",()=>{
   let s=G.nowyStreak(null,"2026-12-26",true);assert.strictEqual(s.streak,1);
   s=G.nowyStreak(s,"2026-12-27",true);assert.strictEqual(s.streak,2);assert.strictEqual(s.best,2);
@@ -50,5 +61,36 @@ t("streak: porażka zeruje, ten sam dzień nie liczy dwa razy",()=>{
 t("linia lansu: wynik, siatka, pex i senis",()=>{
   const l=G.liniaLansu("2026-12-27",["LAPKA"],[[2,2,2,2,2]],3);
   assert.ok(l.includes("PAWLANS 2026-12-27 1/6"));assert.ok(l.includes("🟩🟩🟩🟩🟩"));assert.ok(l.includes("pex i senis"));
+});
+t("interfejs pokazuje litery po próbie i po przywróceniu partii",()=>{
+  const fs=require("fs"),vm=require("vm"),path=require("path");
+  const html=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8");
+  const script=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+  const data="2027-01-01",cel=G.slowoDnia(data);
+  const proba=G.SLOWA.find(s=>s!==cel);
+  const storage={};
+  function uruchom(){
+    class Element{
+      constructor(){this.children=[];this.style={};this.classList={add(){}};this.value="";this.listeners={};}
+      appendChild(el){this.children.push(el);}
+      replaceChildren(){this.children=[];this.textContent="";}
+      addEventListener(n,fn){this.listeners[n]=fn;}
+      focus(){}
+      set innerHTML(v){this.children=[];}
+    }
+    const els=Object.fromEntries(["plansza","status","wpis","streak","lans","kopiuj","litery","zgadnij","forma"].map(id=>[id,new Element()]));
+    const localStorage={getItem:k=>storage[k]||null,setItem:(k,v)=>{storage[k]=v;}};
+    class DateTest extends Date{toLocaleDateString(){return data;}}
+    vm.runInNewContext(script,{window:{Pawlans:G},document:{getElementById:id=>els[id],createElement:()=>new Element()},localStorage,Date:DateTest,navigator:{}});
+    return els;
+  }
+  const pierwsza=uruchom();
+  assert.match(pierwsza.litery.textContent,/pierwszej próbie/);
+  pierwsza.wpis.value=proba;
+  pierwsza.forma.listeners.submit({preventDefault(){}});
+  const tekst=pierwsza.litery.children.map(el=>el.textContent);
+  assert.equal(tekst.length,3);
+  assert.ok(tekst.some(w=>w.includes(proba[0])));
+  assert.deepStrictEqual(uruchom().litery.children.map(el=>el.textContent),tekst);
 });
 console.log(n+"/"+n+" testów PAWLANS zielonych");

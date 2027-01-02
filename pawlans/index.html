@@ -16,6 +16,7 @@ input{font-size:22px;letter-spacing:.35em;text-transform:uppercase;text-align:ce
 button{font-size:17px;font-weight:700;padding:10px 18px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
 button[disabled]{opacity:.45;cursor:default}
 #status{min-height:26px;font-weight:700;margin:14px 0 4px}#streak{color:var(--mut)}
+#litery{max-width:420px;margin:12px auto;color:var(--mut);line-height:1.6}#litery p{margin:2px 0}
 #lans{white-space:pre-wrap;background:var(--card);border:1px solid #4a3350;border-radius:12px;padding:12px;max-width:340px;margin:14px auto;display:none}
 a{color:#ff9ecf}
 </style></head><body>
@@ -30,6 +31,7 @@ a{color:#ff9ecf}
 <h1>PAWLANS</h1>
 <p class="sub">codzienne wyzwanie słowne PawLang · zgadnij 5-literowe słowo w 6 próbach<br>pex i senis pilnują słownika 🐾</p>
 <div id="plansza" aria-label="plansza prób"></div>
+<section id="litery" aria-label="Podsumowanie sprawdzonych liter" aria-live="polite"></section>
 <form id="forma"><input id="wpis" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="twoja próba, 5 liter" placeholder="_____">
 <button id="zgadnij" type="submit">Zgadnij</button></form>
 <p id="status" role="status"></p>
@@ -52,6 +54,18 @@ function stan(){try{return JSON.parse(localStorage.getItem("pawlans")||"null");}
 var pamiecPartii=null;
 function zapiszPartie(){pamiecPartii={data:dzis,proby:proby.slice(),koniec:koniec,wygrana:koniec&&proby[proby.length-1]===cel};try{localStorage.setItem("pawlans-partia",JSON.stringify(pamiecPartii));}catch(e){status.textContent="Postęp działa do odświeżenia; przeglądarka nie pozwala go zapisać.";}}
 function pokazStreak(){var s=stan();streakEl.textContent=s?("🔥 streak "+s.streak+" · rekord "+s.best+" · wygrane "+s.wins+"/"+s.played):"🔥 streak 0 — wygraj dziś i zacznij serię";}
+function rysujLitery(){
+  var znane=G.stanLiter(proby,oceny), grupy=[[],[],[]];
+  Object.keys(znane).sort().forEach(function(litera){grupy[znane[litera]].push(litera);});
+  var obszar=document.getElementById("litery");
+  obszar.replaceChildren();
+  if(!proby.length){obszar.textContent="Sprawdzone litery pojawią się tutaj po pierwszej próbie.";return;}
+  [2,1,0].forEach(function(ocena){
+    var wiersz=document.createElement("p");
+    wiersz.textContent=["Brak w słowie", "Jest w słowie", "Na właściwym miejscu"][ocena]+": "+(grupy[ocena].join(" ")||"—");
+    obszar.appendChild(wiersz);
+  });
+}
 function rysuj(){
   plansza.innerHTML="";
   for(var r=0;r<6;r++){var rzad=document.createElement("div");rzad.className="rzad";
@@ -59,6 +73,7 @@ function rysuj(){
       if(proby[r]){k.textContent=proby[r][c];k.classList.add(oceny[r][c]===2?"ok":oceny[r][c]===1?"mid":"no");}
       rzad.appendChild(k);}
     plansza.appendChild(rzad);}
+  rysujLitery();
 }
 function finisz(wygrana){
   koniec=true;wpis.disabled=true;document.getElementById("zgadnij").disabled=true;
