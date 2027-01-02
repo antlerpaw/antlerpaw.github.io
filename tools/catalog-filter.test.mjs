@@ -47,7 +47,7 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
     setAttribute(name, value) { this.attributes[name] = value; }
   }
   const input = new Element({ value: '' });
-  const sort = new Element({ value: 'name-asc' });
+  const sort = new Element({ value: 'name-asc', options: [{}, {}, {}] });
   const buttons = ['all', 'gry', 'systemy'].map((category) => new Element({ dataset: { catalogCategory: category } }));
   const form = new Element();
   form.querySelector = (selector) => ({ '#katalog-szukaj': input, '#katalog-sortowanie': sort })[selector];
@@ -62,7 +62,7 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
     card.parentElement.children.push(card);
     return card;
   });
-  const root = new Element();
+  const root = new Element({ documentElement: { lang: 'pl' } });
   root.querySelector = (selector) => ({ '[data-catalog-filter]': form, '#katalog-wyniki': status, '#katalog-pusto': empty })[selector];
   root.querySelectorAll = () => cards;
   const previousDocument = globalThis.document;
@@ -80,6 +80,17 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
     sort.value = 'name-desc'; sort.dispatch('change');
     assert.deepEqual(parents.gry.children.filter((card) => !card.hidden), [cards[0], cards[2]]);
     assert.equal(status.textContent, 'Widoczne pozycje: 2 z 3.');
+    root.documentElement.lang = 'en'; root.dispatch('catalog-language-change');
+    assert.equal(status.textContent, 'Showing 2 of 3 items.');
+    assert.equal(form.attributes['aria-label'], 'Catalog search');
+    assert.equal(input.placeholder, 'e.g. rhythm, language, Bedwars');
+    assert.equal(sort.options[2].textContent, 'Category, then name');
+    assert.equal(input.value, 'gra');
+    assert.equal(sort.value, 'name-desc');
+    assert.equal(buttons[1].attributes['aria-pressed'], 'true');
+    root.documentElement.lang = 'pl'; root.dispatch('catalog-language-change');
+    assert.equal(status.textContent, 'Widoczne pozycje: 2 z 3.');
+    assert.equal(sort.options[2].textContent, 'Dział, potem nazwa');
     buttons[2].dispatch('click');
     assert.equal(status.textContent, 'Widoczne pozycje: 0 z 3.');
     assert.equal(empty.hidden, false);

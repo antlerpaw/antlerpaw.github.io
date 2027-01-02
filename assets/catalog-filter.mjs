@@ -54,13 +54,24 @@ export function connectCatalogFilter(root = document) {
     for (const item of items) item.card.hidden = !visible.has(item);
     for (const item of matches) item.card.parentElement.append(item.card);
     const count = matches.length;
-    status.textContent = `Widoczne pozycje: ${count} z ${items.length}.`;
+    status.textContent = document.documentElement?.lang === 'en'
+      ? `Showing ${count} of ${items.length} items.`
+      : `Widoczne pozycje: ${count} z ${items.length}.`;
     empty.hidden = count !== 0;
     for (const button of categoryButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.catalogCategory === category));
     }
   };
 
+  const updateLanguage = () => {
+    const english = document.documentElement?.lang === 'en';
+    form.setAttribute('aria-label', english ? 'Catalog search' : 'Wyszukiwarka katalogu');
+    input.placeholder = english ? 'e.g. rhythm, language, Bedwars' : 'np. rytm, język, Bedwars';
+    const labels = english ? ['Name A–Z', 'Name Z–A', 'Category, then name'] : ['Nazwa A–Z', 'Nazwa Z–A', 'Dział, potem nazwa'];
+    if (sortSelect?.options) [...sortSelect.options].forEach((option, index) => { option.textContent = labels[index]; });
+    update();
+  };
+  document.addEventListener('catalog-language-change', updateLanguage);
   input.addEventListener('input', update);
   for (const button of categoryButtons) {
     button.addEventListener('click', () => {
@@ -86,5 +97,5 @@ export function connectCatalogFilter(root = document) {
       input.focus();
     }
   });
-  update();
+  updateLanguage();
 }
