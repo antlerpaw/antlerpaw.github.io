@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterCatalogItems, normalizeCatalogText } from '../assets/catalog-filter.mjs';
+import { filterCatalogItems, normalizeCatalogText, sortCatalogItems } from '../assets/catalog-filter.mjs';
 
 const items = [
   { title: 'Paw Rhythm', description: 'Gra rytmiczna w przeglądarce', category: 'gry' },
@@ -23,6 +23,17 @@ test('łączy wiele słów z filtrem działu', () => {
 });
 
 test('puste wyszukiwanie w dziale pokazuje wszystkie pozycje tego działu', () => {
-  assert.deepEqual(filterCatalogItems(items, { category: 'gry' }).map((item) => item.title), ['Paw Rhythm', 'Bedwars']);
+  assert.deepEqual(filterCatalogItems(items, { category: 'gry' }).map((item) => item.title), ['Bedwars', 'Paw Rhythm']);
   assert.equal(filterCatalogItems(items).length, 3);
+});
+
+test('sortuje nazwy rosnąco i malejąco bez zmiany oryginalnej listy', () => {
+  assert.deepEqual(sortCatalogItems(items).map((item) => item.title), ['Bedwars', 'Paw Rhythm', 'PawLang']);
+  assert.deepEqual(sortCatalogItems(items, 'name-desc').map((item) => item.title), ['PawLang', 'Paw Rhythm', 'Bedwars']);
+  assert.deepEqual(items.map((item) => item.title), ['Paw Rhythm', 'PawLang', 'Bedwars']);
+});
+
+test('sortuje działami, a następnie nazwami i zachowuje wyszukiwanie oraz filtr', () => {
+  assert.deepEqual(sortCatalogItems(items, 'category').map((item) => item.title), ['Bedwars', 'Paw Rhythm', 'PawLang']);
+  assert.deepEqual(filterCatalogItems(items, { query: 'gra', category: 'gry', sort: 'name-desc' }).map((item) => item.title), ['Paw Rhythm', 'Bedwars']);
 });
