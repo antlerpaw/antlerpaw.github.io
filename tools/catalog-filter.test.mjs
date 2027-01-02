@@ -62,7 +62,9 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
     card.parentElement.children.push(card);
     return card;
   });
-  const root = new Element({ documentElement: { lang: 'pl' } });
+  const view = new Element({ location: { href: 'https://example.test/?other=1&sort=name-desc#catalog' } });
+  view.history = { state: null, pushState(_state, _title, url) { view.location.href = url; } };
+  const root = new Element({ documentElement: { lang: 'pl' }, defaultView: view });
   root.querySelector = (selector) => ({ '[data-catalog-filter]': form, '#katalog-wyniki': status, '#katalog-pusto': empty })[selector];
   root.querySelectorAll = () => cards;
   const previousDocument = globalThis.document;
@@ -71,6 +73,8 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
   globalThis.requestAnimationFrame = (callback) => callback();
   try {
     connectCatalogFilter(root);
+    assert.equal(sort.value, 'name-desc');
+    assert.deepEqual(parents.gry.children, [cards[0], cards[2]]);
     assert.equal(status.textContent, 'Widoczne pozycje: 3 z 3.');
     assert.equal(empty.hidden, true);
     buttons[1].dispatch('click');
@@ -78,6 +82,7 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
     assert.deepEqual(cards.map((card) => card.hidden), [false, true, false]);
     input.value = 'gra'; input.dispatch('input');
     sort.value = 'name-desc'; sort.dispatch('change');
+    assert.equal(view.location.href, 'https://example.test/?other=1&sort=name-desc#catalog');
     assert.deepEqual(parents.gry.children.filter((card) => !card.hidden), [cards[0], cards[2]]);
     assert.equal(status.textContent, 'Widoczne pozycje: 2 z 3.');
     root.documentElement.lang = 'en'; root.dispatch('catalog-language-change');
@@ -87,6 +92,16 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
     assert.equal(sort.options[2].textContent, 'Category, then name');
     assert.equal(input.value, 'gra');
     assert.equal(sort.value, 'name-desc');
+    sort.value = 'name-asc'; sort.dispatch('change');
+    assert.equal(view.location.href, 'https://example.test/?other=1#catalog');
+    view.location.href = 'https://example.test/?other=1&sort=name-desc#catalog';
+    view.dispatch('popstate');
+    assert.equal(sort.value, 'name-desc');
+    assert.deepEqual(parents.gry.children.filter((card) => !card.hidden), [cards[0], cards[2]]);
+    view.location.href = 'https://example.test/?sort=invalid#catalog';
+    view.dispatch('popstate');
+    assert.equal(sort.value, 'name-asc');
+    sort.value = 'name-desc'; sort.dispatch('change');
     assert.equal(buttons[1].attributes['aria-pressed'], 'true');
     root.documentElement.lang = 'pl'; root.dispatch('catalog-language-change');
     assert.equal(status.textContent, 'Widoczne pozycje: 2 z 3.');
@@ -95,6 +110,7 @@ test('przyciski działów współpracują z wyszukiwaniem, sortowaniem i resetem
     assert.equal(status.textContent, 'Widoczne pozycje: 0 z 3.');
     assert.equal(empty.hidden, false);
     input.value = ''; sort.value = 'name-asc'; form.dispatch('reset');
+    assert.equal(view.location.href, 'https://example.test/#catalog');
     assert.equal(status.textContent, 'Widoczne pozycje: 3 z 3.');
     assert.equal(empty.hidden, true);
     assert.deepEqual(buttons.map((button) => button.attributes['aria-pressed']), ['true', 'false', 'false']);

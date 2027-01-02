@@ -37,6 +37,20 @@ export function connectCatalogFilter(root = document) {
   const categoryButtons = [...form.querySelectorAll('[data-catalog-category]')];
   let category = 'all';
   const sortSelect = form.querySelector('#katalog-sortowanie');
+  const view = root.defaultView;
+  const sortValues = new Set(['name-asc', 'name-desc', 'category']);
+  const readSort = () => {
+    const sort = new URL(view.location.href).searchParams.get('sort');
+    sortSelect.value = sortValues.has(sort) ? sort : 'name-asc';
+  };
+  const saveSort = () => {
+    if (!view || !sortSelect) return;
+    const url = new URL(view.location.href);
+    if (sortSelect.value === 'name-asc') url.searchParams.delete('sort');
+    else url.searchParams.set('sort', sortSelect.value);
+    if (url.href !== view.location.href) view.history.pushState(view.history.state, '', url.href);
+  };
+  if (view && sortSelect) readSort();
   const status = root.querySelector('#katalog-wyniki');
   const empty = root.querySelector('#katalog-pusto');
   const cards = [...root.querySelectorAll('[data-katalog-item]')];
@@ -79,10 +93,11 @@ export function connectCatalogFilter(root = document) {
       update();
     });
   }
-  sortSelect?.addEventListener('change', update);
+  sortSelect?.addEventListener('change', () => { saveSort(); update(); });
+  view?.addEventListener('popstate', () => { if (sortSelect) { readSort(); update(); } });
   form.addEventListener('reset', () => {
     category = 'all';
-    requestAnimationFrame(update);
+    requestAnimationFrame(() => { saveSort(); update(); });
   });
   form.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && input.value) {
