@@ -4,6 +4,8 @@
 
 🏠 Strona główna Antler & Paw Labs: https://antlerpaw.github.io/
 
+Wybrany dział katalogu można udostępnić przez `?category=gry` lub `?category=systemy`; filtr działa razem z wyszukiwaniem i sortowaniem.
+
 Kod źródłowy strony głównej Antler & Paw Labs: gry orgii antlerpaw
 (Snake 3D, Puppygirl vs Jelenie 3D, Bedwars i reszta), liczniki trybów
 new era handcrafted, powieść kary DAO „Aksamitna smycz" i zasady orgii.

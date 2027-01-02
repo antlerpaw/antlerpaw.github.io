@@ -39,18 +39,28 @@ export function connectCatalogFilter(root = document) {
   const sortSelect = form.querySelector('#katalog-sortowanie');
   const view = root.defaultView;
   const sortValues = new Set(['name-asc', 'name-desc', 'category']);
+  const categoryValues = new Set(categoryButtons.map((button) => button.dataset.catalogCategory));
+  const readCategory = () => {
+    const value = new URL(view.location.href).searchParams.get('category');
+    category = categoryValues.has(value) ? value : 'all';
+  };
+  const saveFilters = () => {
+    if (!view) return;
+    const url = new URL(view.location.href);
+    if (category === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', category);
+    if (sortSelect) {
+      if (sortSelect.value === 'name-asc') url.searchParams.delete('sort');
+      else url.searchParams.set('sort', sortSelect.value);
+    }
+    if (url.href !== view.location.href) view.history.pushState(view.history.state, '', url.href);
+  };
   const readSort = () => {
     const sort = new URL(view.location.href).searchParams.get('sort');
     sortSelect.value = sortValues.has(sort) ? sort : 'name-asc';
   };
-  const saveSort = () => {
-    if (!view || !sortSelect) return;
-    const url = new URL(view.location.href);
-    if (sortSelect.value === 'name-asc') url.searchParams.delete('sort');
-    else url.searchParams.set('sort', sortSelect.value);
-    if (url.href !== view.location.href) view.history.pushState(view.history.state, '', url.href);
-  };
   if (view && sortSelect) readSort();
+  if (view) readCategory();
   const status = root.querySelector('#katalog-wyniki');
   const empty = root.querySelector('#katalog-pusto');
   const cards = [...root.querySelectorAll('[data-katalog-item]')];
@@ -90,14 +100,15 @@ export function connectCatalogFilter(root = document) {
   for (const button of categoryButtons) {
     button.addEventListener('click', () => {
       category = button.dataset.catalogCategory;
+      saveFilters();
       update();
     });
   }
-  sortSelect?.addEventListener('change', () => { saveSort(); update(); });
-  view?.addEventListener('popstate', () => { if (sortSelect) { readSort(); update(); } });
+  sortSelect?.addEventListener('change', () => { saveFilters(); update(); });
+  view?.addEventListener('popstate', () => { if (sortSelect) readSort(); readCategory(); update(); });
   form.addEventListener('reset', () => {
     category = 'all';
-    requestAnimationFrame(() => { saveSort(); update(); });
+    requestAnimationFrame(() => { saveFilters(); update(); });
   });
   form.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && input.value) {
